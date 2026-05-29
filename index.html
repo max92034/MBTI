@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warhammer 40,000 - Primarch MBTI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Raleway:wght@300;400;600;700;800&family=Orbitron:wght@400;700;900&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #050505;
+            --bg-secondary: #121214;
+            --bg-card: #151518;
+            --accent-red: #a81212;
+            --accent-red-dark: #7a0d0d;
+            --accent-gold: #c9a227;
+            --accent-gold-dark: #a07f1d;
+            --accent-gold-light: #dcc76f;
+            --text-primary: #f5f1e8;
+            --text-secondary: #9b9790;
+            --text-muted: #5a5853;
+            --border-color: rgba(201, 162, 39, 0.18);
+            --border-glow: 0 0 20px rgba(201, 162, 39, 0.15),
+                         0 0 40px rgba(201, 162, 39, 0.08),
+                         inset 0 0 40px rgba(0, 0, 0, 0.8);
+            --glow-red: 0 0 15px rgba(168, 18, 18, 0.5),
+                       0 0 30px rgba(168, 18, 18, 0.2);
+            --glow-gold: 0 0 15px rgba(201, 162, 39, 0.6),
+                        0 0 30px rgba(201, 162, 39, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Atmospheric Background */
+        .starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(ellipse at center, rgba(10,10,15,0) 30%, rgba(5,5,5,0.9) 100%);
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: var(--opacity);
+        }
+
+        .star.large {
+            width: 3px;
+            height: 3px;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: var(--opacity); transform: scale(1); }
+            50% { opacity: calc(var(--opacity) * 0.25); transform: scale(0.75); }
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.12) 0px,
+                rgba(0, 0, 0, 0.12) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            mix-blend-mode: overlay;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            background: radial-gradient(ellipse at center, transparent 25%, rgba(5, 5, 5, 0.85) 100%);
+        }
+
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 998;
+            opacity: 0.07;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* Layout */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Phases */
+        .phase {
+            display: none;
+            width: 100%;
+            animation: fadeInUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .phase.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(201, 162, 39, 0.2); }
+            50% { box-shadow: 0 0 40px rgba(201, 162, 39, 0.4), 0 0 80px rgba(201, 162, 39, 0.15); }
+        }
+
+        /* Landing Phase */
+        .landing-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+            position: relative;
+        }
+
+        .landing-header::before,
+        .landing-header::after {
+            content: '✠';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.8rem;
+            color: var(--accent-gold);
+            opacity: 0.6;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .landing-header::before {
+            left: -3rem;
+        }
+
+        .landing-header::after {
+            right: -3rem;
+        }
+
+        .hero-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.8rem, 10vw, 5.5rem);
+            font-weight: 900;
+            text-align: center;
+            color: var(--text-primary);
+            text-shadow: 0 0 20px rgba(201, 162, 39, 0.4),
+                         0 0 40px rgba(201, 162, 39, 0.2);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.08em;
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(0.9rem, 2.2vw, 1.3rem);
+            text-align: center;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            opacity: 0.9;
+        }
+
+        .intro-panel {
+            background: linear-gradient(145deg, rgba(20, 20, 24, 0.95), rgba(18, 18, 20, 0.95));
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 3.5rem 3rem;
+            max-width: 720px;
+            margin: 0 auto 3.5rem;
+            position: relative;
+            box-shadow: var(--border-glow);
+            overflow: hidden;
+        }
+
+        .intro-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+        }
+
+        .intro-text {
+            font-size: 1.15rem;
+            line-height: 2;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .intro-text strong {
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        .button-container {
+            text-align: center;
+        }
+
+        .cta-button {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 1.2rem 4rem;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 2px solid var(--accent-gold);
+            color: var(--accent-gold);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.25), transparent);
+            transition: left 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+            color: var(--bg-primary);
+            box-shadow: var(--glow-gold);
+            transform: translateY(-3px);
+        }
+
+        .cta-button:active {
+            transform: translateY(-1px);
+        }
+
+        /* Test Phase */
+        .progress-container {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .progress-bar-track {
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid rgba(201, 162, 39, 0.15);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-red), var(--accent-gold));
+            transition: width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 0 15px rgba(168, 18, 18, 0.4);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.8rem;
+        }
+
+        .progress-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+        }
+
+        .question-panel {
+            background: linear-gradient(145deg, rgba(20, 20, 24, 0.95), rgba(18, 18, 20, 0.95));
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 3rem;
+            max-width: 720px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: var(--border-glow);
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(201, 162, 39, 0.12);
+        }
+
+        .question-dimension {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+        }
+
+        .question-number {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .question-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+            font-weight: 600;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+        }
+
+        @media (min-width: 640px) {
+            .options-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .option-button {
+            font-family: 'Raleway', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 1.5rem 1.8rem;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 1px solid rgba(201, 162, 39, 0.25);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            text-align: left;
+            line-height: 1.6;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(201, 162, 39, 0.08), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .option-button:hover::before {
+            opacity: 1;
+        }
+
+        .option-button:hover {
+            border-color: var(--accent-gold);
+            color: var(--text-primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4),
+                        0 0 30px rgba(201, 162, 39, 0.1);
+        }
+
+        .option-button.selected {
+            border-color: var(--accent-gold);
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.22), rgba(201, 162, 39, 0.12));
+            color: var(--accent-gold-light);
+            box-shadow: var(--glow-gold), 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            max-width: 720px;
+            margin: 2.5rem auto 0;
+            gap: 1.5rem;
+        }
+
+        .nav-button {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            padding: 1rem 2.2rem;
+            background: transparent;
+            border: 1px solid rgba(201, 162, 39, 0.3);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            letter-spacing: 0.1em;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+        .nav-button.primary {
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.15), transparent);
+            border-color: var(--accent-gold);
+        }
+
+        .nav-button.primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+            color: var(--bg-primary);
+        }
+
+        /* Loading Phase */
+        .loading-panel {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .loading-spinner-container {
+            margin-bottom: 2.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .loading-spinner {
+            width: 100px;
+            height: 100px;
+            border: 3px solid rgba(201, 162, 39, 0.15);
+            border-top-color: var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-spinner-container::before,
+        .loading-spinner-container::after {
+            content: '✠';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loading-spinner-container::before {
+            left: -3.5rem;
+        }
+
+        .loading-spinner-container::after {
+            right: -3.5rem;
+        }
+
+        .loading-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            color: var(--accent-gold);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* Results Phase */
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .results-header h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .mbti-badge {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            padding: 1rem 2.5rem;
+            border: 3px solid var(--accent-gold);
+            margin: 1.5rem 0;
+            letter-spacing: 0.3em;
+            text-shadow: var(--glow-gold);
+            box-shadow: var(--glow-gold);
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        .results-intro {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-family: 'Raleway', sans-serif;
+        }
+
+        .character-panel {
+            background: linear-gradient(145deg, rgba(20, 20, 24, 0.95), rgba(18, 18, 20, 0.95));
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 3.5rem;
+            max-width: 850px;
+            margin: 0 auto 2.5rem;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 3rem;
+            align-items: start;
+            box-shadow: var(--border-glow);
+            position: relative;
+        }
+
+        .character-panel::before {
+            content: '✠';
+            position: absolute;
+            top: 1.5rem;
+            right: 2rem;
+            font-size: 1.5rem;
+            color: rgba(201, 162, 39, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .character-panel {
+                grid-template-columns: 1fr;
+                padding: 2.5rem;
+            }
+        }
+
+        .character-portrait {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 2px solid var(--accent-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--glow-gold);
+        }
+
+        .character-portrait::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.9) 100%);
+        }
+
+        .character-icon {
+            filter: drop-shadow(0 0 30px rgba(201, 162, 39, 0.5));
+        }
+
+        .character-info h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.4rem;
+            color: var(--accent-gold-light);
+            margin-bottom: 0.3rem;
+            font-weight: 700;
+        }
+
+        .character-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 0.8rem;
+        }
+
+        .character-faction {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(201, 162, 39, 0.15);
+        }
+
+        .character-description {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .character-traits {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .trait-tag {
+            font-size: 0.9rem;
+            font-family: 'Raleway', sans-serif;
+            padding: 0.6rem 1.3rem;
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.2), rgba(201, 162, 39, 0.1));
+            border: 1px solid rgba(201, 162, 39, 0.4);
+            color: var(--accent-gold-light);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        .dimensions-panel {
+            max-width: 850px;
+            margin: 0 auto 3rem;
+        }
+
+        .dimensions-panel h4 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 1.8rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .dimensions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .dimension-card {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 1px solid rgba(201, 162, 39, 0.2);
+            padding: 1.5rem 1.2rem;
+            text-align: center;
+        }
+
+        .dimension-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.15em;
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+        }
+
+        .dimension-value {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--accent-gold);
+            font-weight: 800;
+        }
+
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .share-button {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            padding: 1rem 2.5rem;
+            background: transparent;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            letter-spacing: 0.1em;
+        }
+
+        .share-button:hover {
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+        }
+
+        .secondary-button {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            background: transparent;
+            border: 2px solid var(--accent-gold);
+            color: var(--accent-gold);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        .secondary-button:hover {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+            color: var(--bg-primary);
+            box-shadow: var(--glow-gold);
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+            color: var(--bg-primary);
+            padding: 1.2rem 2.5rem;
+            border-radius: 2px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 2000;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            .container {
+                padding: 2rem 1.2rem;
+            }
+
+            .intro-panel,
+            .question-panel {
+                padding: 2rem 1.5rem;
+            }
+
+            .question-text {
+                font-size: 1.3rem;
+            }
+
+            .nav-controls {
+                flex-direction: column;
+            }
+
+            .nav-button {
+                justify-content: center;
+            }
+
+            .mbti-badge {
+                font-size: 2.5rem;
+                padding: 0.8rem 1.8rem;
+            }
+
+            .landing-header::before,
+            .landing-header::after {
+                display: none;
+            }
+
+            .result-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="starfield" id="starfield"></div>
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <div class="noise-overlay"></div>
+
+    <div class="container">
+        <!-- Landing Phase -->
+        <div id="landing" class="phase active">
+            <div class="landing-header">
+                <h1 class="hero-title">Discover Your Primarch</h1>
+                <p class="hero-subtitle">Warhammer 40,000 · Personality Assessment</p>
+            </div>
+            
+            <div class="intro-panel">
+                <p class="intro-text">
+                    In the grim darkness of the far future, there is only war. Yet even amidst the endless bloodshed, the Primarchs of the Emperor stand as beacons of indomitable will—each possessing a soul forged in destiny.
+                    <br><br>
+                    Answer <strong>sixteen questions</strong> to reveal which Primarch's spirit resonates with your own. Are you the <strong>strategic genius</strong> of Guilliman, the <strong>feral honor</strong> of Leman Russ, or the <strong>noble sacrifice</strong> of Sanguinius?
+                    <br><br>
+                    <em>Only through self-knowledge may the Imperium endure.</em>
+                </p>
+                <div class="button-container">
+                    <button class="cta-button" onclick="startTest()">Begin Assessment</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Phase -->
+        <div id="test" class="phase">
+            <div class="progress-container">
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-info">
+                    <span class="progress-text" id="progressText">Question 1 · 16</span>
+                    <span class="progress-text" id="progressPercent">6%</span>
+                </div>
+            </div>
+
+            <div class="question-panel">
+                <div class="question-meta">
+                    <span class="question-dimension" id="questionDimension">Energy Orientation</span>
+                    <span class="question-number" id="questionNumber">01 / 16</span>
+                </div>
+                <h2 class="question-text" id="questionText"></h2>
+                <div class="options-grid">
+                    <button class="option-button" id="optionA" onclick="selectOption('A')"></button>
+                    <button class="option-button" id="optionB" onclick="selectOption('B')"></button>
+                </div>
+            </div>
+
+            <div class="nav-controls">
+                <button class="nav-button" id="prevBtn" onclick="prevQuestion()" disabled>
+                    <span>←</span> Previous
+                </button>
+                <button class="nav-button primary" id="nextBtn" onclick="nextQuestion()" disabled>
+                    Next <span>→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Phase -->
+        <div id="loading" class="phase">
+            <div class="loading-panel">
+                <div class="loading-spinner-container">
+                    <div class="loading-spinner"></div>
+                </div>
+                <p class="loading-text">Consulting the Emperor's Tarot</p>
+            </div>
+        </div>
+
+        <!-- Results Phase -->
+        <div id="results" class="phase">
+            <div class="results-header">
+                <h2>Your Soul Resonates With</h2>
+                <div class="mbti-badge" id="mbtiType"></div>
+                <p class="results-intro" id="resultIntro"></p>
+            </div>
+
+            <div class="character-panel">
+                <div class="character-portrait">
+                    <span class="character-icon" id="characterIcon"></span>
+                </div>
+                <div class="character-info">
+                    <p class="character-title" id="characterTitle"></p>
+                    <h3 id="characterName"></h3>
+                    <p class="character-faction" id="characterFaction"></p>
+                    <p class="character-description" id="characterDescription"></p>
+                    <div class="character-traits" id="characterTraits"></div>
+                </div>
+            </div>
+
+            <div class="dimensions-panel">
+                <h4>Your Personality Dimensions</h4>
+                <div class="dimensions-grid" id="dimensions"></div>
+            </div>
+
+            <div class="result-actions">
+                <button class="share-button" onclick="shareResults()">
+                    <span>📤</span> Share Your Primarch
+                </button>
+                <button class="secondary-button" onclick="retakeTest()">Retake Assessment</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const questions = [
+            {
+                dimension: 'IE',
+                dimensionName: 'Energy Orientation',
+                text: 'When leading a campaign against the enemy, you prefer to:',
+                optionA: { text: 'Plan meticulously from a command center, trusting your strategies', tendency: 'I' },
+                optionB: { text: 'Lead from the front, inspiring your warriors through your presence', tendency: 'E' }
+            },
+            {
+                dimension: 'IE',
+                dimensionName: 'Energy Orientation',
+                text: 'In battle, you draw strength from:',
+                optionA: { text: 'Deep contemplation and understanding the enemy\'s motives', tendency: 'I' },
+                optionB: { text: 'The energy of your brothers-in-arms fighting alongside you', tendency: 'E' }
+            },
+            {
+                dimension: 'IE',
+                dimensionName: 'Energy Orientation',
+                text: 'After a great victory, you prefer to:',
+                optionA: { text: 'Reflect alone on the lessons learned and what comes next', tendency: 'I' },
+                optionB: { text: 'Celebrate with your legion and honor your fallen heroes', tendency: 'E' }
+            },
+            {
+                dimension: 'IE',
+                dimensionName: 'Energy Orientation',
+                text: 'Your approach to strategy involves:',
+                optionA: { text: 'Careful analysis in solitude before sharing your conclusions', tendency: 'I' },
+                optionB: { text: 'Dynamic discussion with your advisors to refine the plan', tendency: 'E' }
+            },
+            {
+                dimension: 'NS',
+                dimensionName: 'Perception Orientation',
+                text: 'When facing a new threat, you tend to:',
+                optionA: { text: 'Trust in proven tactics and the wisdom of the past', tendency: 'S' },
+                optionB: { text: 'Innovate with unconventional approaches no one expects', tendency: 'N' }
+            },
+            {
+                dimension: 'NS',
+                dimensionName: 'Perception Orientation',
+                text: 'The most valuable asset in war is:',
+                optionA: { text: 'Practical experience and battlefield wisdom', tendency: 'S' },
+                optionB: { text: 'Imaginative foresight and anticipating the unknown', tendency: 'N' }
+            },
+            {
+                dimension: 'NS',
+                dimensionName: 'Perception Orientation',
+                text: 'When developing a new weapon, you focus on:',
+                optionA: { text: 'Reliable, battle-tested designs that never fail', tendency: 'S' },
+                optionB: { text: 'Pushing technological boundaries to gain an edge', tendency: 'N' }
+            },
+            {
+                dimension: 'NS',
+                dimensionName: 'Perception Orientation',
+                text: 'Your legions regard you as someone who:',
+                optionA: { text: 'Stands as an unbreakable anchor in the storm', tendency: 'S' },
+                optionB: { text: 'Sees possibilities others cannot imagine', tendency: 'N' }
+            },
+            {
+                dimension: 'TF',
+                dimensionName: 'Decision Orientation',
+                text: 'When judging a warrior\'s worth, you prioritize:',
+                optionA: { text: 'Objective results and tactical effectiveness', tendency: 'T' },
+                optionB: { text: 'Loyalty, honor, and the warrior\'s heart', tendency: 'F' }
+            },
+            {
+                dimension: 'TF',
+                dimensionName: 'Decision Orientation',
+                text: 'A difficult decision weighs on you because:',
+                optionA: { text: 'You must calculate the logical consequences', tendency: 'T' },
+                optionB: { text: 'You feel the impact on those who follow you', tendency: 'F' }
+            },
+            {
+                dimension: 'TF',
+                dimensionName: 'Decision Orientation',
+                text: 'In governance, you believe in:',
+                optionA: { text: 'Rational systems that function regardless of individuals', tendency: 'T' },
+                optionB: { text: 'Caring leadership that nurtures the spirit of your people', tendency: 'F' }
+            },
+            {
+                dimension: 'TF',
+                dimensionName: 'Decision Orientation',
+                text: 'When your warriors falter, you respond by:',
+                optionA: { text: 'Identifying what went wrong and correcting it', tendency: 'T' },
+                optionB: { text: 'Showing compassion and rebuilding their confidence', tendency: 'F' }
+            },
+            {
+                dimension: 'JP',
+                dimensionName: 'Lifestyle Orientation',
+                text: 'Your approach to the Great Crusade is:',
+                optionA: { text: 'Methodical expansion, securing each world before moving on', tendency: 'J' },
+                optionB: { text: 'Swift strikes, leaving details to be sorted later', tendency: 'P' }
+            },
+            {
+                dimension: 'JP',
+                dimensionName: 'Lifestyle Orientation',
+                text: 'When given a mission, you prefer:',
+                optionA: { text: 'Clear objectives and defined parameters for success', tendency: 'J' },
+                optionB: { text: 'Freedom to adapt as circumstances evolve', tendency: 'P' }
+            },
+            {
+                dimension: 'JP',
+                dimensionName: 'Lifestyle Orientation',
+                text: 'Your personal quarters reflect:',
+                optionA: { text: 'Orderly organization befitting a commander', tendency: 'J' },
+                optionB: { text: 'A chaotic space that matches your creative mind', tendency: 'P' }
+            },
+            {
+                dimension: 'JP',
+                dimensionName: 'Lifestyle Orientation',
+                text: 'In the heat of battle, you:',
+                optionA: { text: 'Stick to the plan unless forced to deviate', tendency: 'J' },
+                optionB: { text: 'Follow your instincts and seize unexpected opportunities', tendency: 'P' }
+            }
+        ];
+
+        const characters = {
+            'INTJ': {
+                name: 'Roboute Guilliman',
+                title: 'Lord Commander of the Imperium',
+                faction: 'Ultramarines Legion · Primarch of the Thirteenth',
+                icon: '🦅',
+                description: 'The Avenging Son embodies strategic brilliance and logical precision. Where others see only war, Guilliman sees the machinery of civilization that must be preserved. His Codex Astartes has shaped the Imperium for ten thousand years, a testament to his methodical approach to warfare and governance.',
+                traits: ['Strategic', 'Logical', 'Determined', 'Organized', 'Pragmatic'],
+                breakdown: { IE: 'I', NS: 'N', TF: 'T', JP: 'J' }
+            },
+            'INTP': {
+                name: 'Corvus Corax',
+                title: 'Lord of the Shadows',
+                faction: 'Raven Guard Legion · Primarch of the Nineteenth',
+                icon: '🐦‍⬛',
+                description: 'The Raven Lord moves unseen, striking from shadows with precision that defies explanation. His analytical mind peers through deception like light through glass, while his relentless pursuit of liberty makes him both hunter and liberator. He understood tyranny intimately from his past as a slave.',
+                traits: ['Analytical', 'Secretive', 'Freedom-seeking', 'Patient', 'Precise'],
+                breakdown: { IE: 'I', NS: 'N', TF: 'T', JP: 'P' }
+            },
+            'ENTJ': {
+                name: 'Rogal Dorn',
+                title: 'The Praetorian of Terra',
+                faction: 'Imperial Fists Legion · Primarch of the Seventh',
+                icon: '🏰',
+                description: 'The Bolt of Dorn knows but one truth: the Emperor must be protected at all costs. His unbreakable will and tactical acumen made him the master of fortification. Where others might despair, Dorn simply builds another wall, plants another gun, and prepares for the next assault.',
+                traits: ['Commanding', 'Resolute', 'Duty-bound', 'Strategic', 'Steadfast'],
+                breakdown: { IE: 'E', NS: 'N', TF: 'T', JP: 'J' }
+            },
+            'ENTP': {
+                name: 'Fulgrim',
+                title: 'The Phoenician',
+                faction: 'Emperor\'s Children Legion · Primarch of the Third',
+                icon: '🦚',
+                description: 'The third Primarch burned with perfection in all things. His pursuit of excellence made his legion the finest warriors, artists, and thinkers of the Great Crusade. Yet this very perfection became his curse, opening the door to the Laer blade and Slaanesh\'s whispers.',
+                traits: ['Innovative', 'Ambitious', 'Perfectionist', 'Creative', 'Charismatic'],
+                breakdown: { IE: 'E', NS: 'N', TF: 'T', JP: 'P' }
+            },
+            'INFJ': {
+                name: 'Leman Russ',
+                title: 'The Emperor\'s Wolf',
+                faction: 'Space Wolves Legion · Primarch of the Sixth',
+                icon: '🐺',
+                description: 'The Wolf King walked the line between civilization and primitivism with savage grace. His intuition guided him through battles beyond counting. Loyal to the death, he willingly gave up the Throne World to hunt the Thousand Sons, proving that for him, brotherhood outweighed territory.',
+                traits: ['Protective', 'Instinctive', 'Loyal', 'Fierce', 'Honor-bound'],
+                breakdown: { IE: 'I', NS: 'N', TF: 'F', JP: 'J' }
+            },
+            'INFP': {
+                name: 'Magnus the Red',
+                title: 'The Crimson King',
+                faction: 'Thousand Sons Legion · Primarch of the Fifteenth',
+                icon: '👁️',
+                description: 'The second most powerful psyker among the Primarchs sought truth in the warp itself. His philosophical nature led him to sacrifice his eye for forbidden knowledge. The tragedy of Magnus is that his best intentions—warning the Emperor of Horus\'s betrayal—came too late and cost everything.',
+                traits: ['Philosophical', 'Powerful', 'Knowledge-seeking', 'Proud', 'Idealistic'],
+                breakdown: { IE: 'I', NS: 'N', TF: 'F', JP: 'P' }
+            },
+            'ENFJ': {
+                name: 'Sanguinius',
+                title: 'The Great Angel',
+                faction: 'Blood Angels Legion · Primarch of the Ninth',
+                icon: '😇',
+                description: 'The winged Primarch possessed beauty matched only by his martial prowess. His very presence could inspire hope in the darkest hours. Yet he carried the burden of foreknowledge—he knew he would die at Horus\'s hands, and chose to face it anyway for the good of humanity.',
+                traits: ['Charismatic', 'Noble', 'Prophetic', 'Inspiring', 'Martial'],
+                breakdown: { IE: 'E', NS: 'N', TF: 'F', JP: 'J' }
+            },
+            'ENFP': {
+                name: 'Lion El\'Jonson',
+                title: 'The First',
+                faction: 'Dark Angels Legion · Primarch of the First',
+                icon: '🦁',
+                description: 'The first Primarch discovered, his loyalty to the Emperor was beyond question, yet his nature remained conflicted. His warriors never learned why he slept so poorly, why he sometimes wept. The Lion was a warrior of principle in an age when principles meant everything and betrayal meant annihilation.',
+                traits: ['Bold', 'Conflicted', 'Honorable', 'Mysterious', 'Principled'],
+                breakdown: { IE: 'E', NS: 'N', TF: 'F', JP: 'P' }
+            },
+            'ISTJ': {
+                name: 'Vulkan',
+                title: 'The Eternal',
+                faction: 'Salamanders Legion · Primarch of the Eighteenth',
+                icon: '🐉',
+                description: 'The Primarch who walked among his warriors as one of them. Vulkan\'s sense of duty was absolute—he would burn his own hands at the forge rather than let any citizen suffer. His eternal nature meant the Imperium would always have a champion, even if centuries separated his appearances.',
+                traits: ['Steadfast', 'Craftsman', 'Protective', 'Humble', 'Enduring'],
+                breakdown: { IE: 'I', NS: 'S', TF: 'T', JP: 'J' }
+            },
+            'ISFJ': {
+                name: 'Ferrus Manus',
+                title: 'The Iron Duke',
+                faction: 'Iron Hands Legion · Primarch of the Tenth',
+                icon: '🖐️',
+                description: 'The silver-skinned Primarch embodied strength and resolve. His augmentation philosophy reflected his belief that flesh was weakness. His death at Isstvan V was a defining tragedy—the only Primarch to fall in the initial betrayal, his rage leading him into Fulgrim\'s trap.',
+                traits: ['Determined', 'Strong', 'Resolute', 'Disciplined', 'Stern'],
+                breakdown: { IE: 'I', NS: 'S', TF: 'F', JP: 'J' }
+            },
+            'ESTJ': {
+                name: 'Perturabo',
+                title: 'The Hammer of Olympia',
+                faction: 'Iron Warriors Legion · Primarch of the Fourth',
+                icon: '⚒️',
+                description: 'The architect of siege warfare, Perturabo\'s genius lay in breaking what others defended. His bitter resentment stemmed from being used as a weapon rather than appreciated as a mind. The Siege of Terra was his ultimate revenge—showing the Emperor what he could have had.',
+                traits: ['Organized', 'Tactical', 'Pragmatic', 'Resentful', 'Strategic'],
+                breakdown: { IE: 'E', NS: 'S', TF: 'T', JP: 'J' }
+            },
+            'ESFJ': {
+                name: 'Roboute Guilliman',
+                title: 'Lord Commander of the Imperium',
+                faction: 'Ultramarines Legion · Primarch of the Thirteenth',
+                icon: '🦅',
+                description: 'While primarily INTJ, Guilliman\'s nurturing side emerges in how he built Ultramar as a paradise for its citizens. His Codex represents not just military doctrine but a vision of how civilization should function. When he returned, it was to not just command armies but rebuild a dying Imperium.',
+                traits: ['Nurturing', 'Organized', 'Practical', 'Protective', 'Visionary'],
+                breakdown: { IE: 'E', NS: 'S', TF: 'F', JP: 'J' }
+            },
+            'ISTP': {
+                name: 'Jaghatai Khan',
+                title: 'The Great Khan',
+                faction: 'White Scars Legion · Primarch of the Fifth',
+                icon: '🏇',
+                description: 'The nomadic Primarch chose freedom above all else. His White Scars rode across the Great Crusade\'s eastern fringes, answering to no one. Unlike others, the Khan\'s loyalty to Horus was never a temptation—he simply did not care for the political machinations of the warmaster.',
+                traits: ['Independent', 'Swift', 'Thoughtful', 'Free-spirited', 'Tactical'],
+                breakdown: { IE: 'I', NS: 'S', TF: 'T', JP: 'P' }
+            },
+            'ISFP': {
+                name: 'Sanguinius',
+                title: 'The Great Angel',
+                faction: 'Blood Angels Legion · Primarch of the Ninth',
+                icon: '😇',
+                description: 'While typically ENFJ, Sanguinius possessed deep artistic sensibility. His legion included warriors-poets who sang of duty and sacrifice. The Angel\'s beauty was not merely physical—his very soul shone with a grace that made even his brothers pause in awe.',
+                traits: ['Artistic', 'Graceful', 'Peace-loving', 'Sensitive', 'Noble'],
+                breakdown: { IE: 'I', NS: 'S', TF: 'F', JP: 'P' }
+            },
+            'ESTP': {
+                name: 'Leman Russ',
+                title: 'The Emperor\'s Wolf',
+                faction: 'Space Wolves Legion · Primarch of the Sixth',
+                icon: '🐺',
+                description: 'While typically INFJ, Russ embodied action above all. He hunted the Rout across battlefields where others merely planned. The Spear of Russ was not metaphor but truth—he was the weapon the Emperor wielded against those who threatened humanity, sharp and swift.',
+                traits: ['Bold', 'Action-oriented', 'Instinctive', 'Direct', 'Fierce'],
+                breakdown: { IE: 'E', NS: 'S', TF: 'T', JP: 'P' }
+            },
+            'ESFP': {
+                name: 'Fulgrim',
+                title: 'The Phoenician',
+                faction: 'Emperor\'s Children Legion · Primarch of the Third',
+                icon: '🦚',
+                description: 'While typically ENTP, Fulgrim\'s passion was legendary. His warriors were the Emperor\'s finessed, masters of combat as art. Before the Laer blade, Fulgrim represented beauty in war, proving that excellence could be a form of worship.',
+                traits: ['Creative', 'Passionate', 'Aesthetic', 'Vibrant', 'Energetic'],
+                breakdown: { IE: 'E', NS: 'S', TF: 'F', JP: 'P' }
+            }
+        };
+
+        let currentQuestion = 0;
+        let answers = {};
+        let dimensions = { IE: 0, NS: 0, TF: 0, JP: 0 };
+
+        function createStarfield() {
+            const starfield = document.getElementById('starfield');
+            const numStars = 180;
+            
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = i % 3 === 0 ? 'star large' : 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                star.style.setProperty('--opacity', Math.random() * 0.5 + 0.5);
+                starfield.appendChild(star);
+            }
+        }
+
+        function showPhase(phaseId) {
+            document.querySelectorAll('.phase').forEach(phase => {
+                phase.classList.remove('active');
+            });
+            document.getElementById(phaseId).classList.add('active');
+        }
+
+        function startTest() {
+            currentQuestion = 0;
+            answers = {};
+            dimensions = { IE: 0, NS: 0, TF: 0, JP: 0 };
+            showPhase('test');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionDimension').textContent = q.dimensionName;
+            document.getElementById('questionNumber').textContent = String(currentQuestion + 1).padStart(2, '0') + ' / 16';
+            document.getElementById('questionText').textContent = q.text;
+            document.getElementById('optionA').textContent = q.optionA.text;
+            document.getElementById('optionB').textContent = q.optionB.text;
+            document.getElementById('optionA').classList.remove('selected');
+            document.getElementById('optionB').classList.remove('selected');
+            
+            if (answers[currentQuestion]) {
+                document.getElementById('option' + answers[currentQuestion]).classList.add('selected');
+            }
+
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} · ${questions.length}`;
+            document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
+
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').disabled = !answers[currentQuestion];
+            
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentQuestion === questions.length - 1 && answers[currentQuestion]) {
+                nextBtn.innerHTML = 'Complete <span>✠</span>';
+            } else {
+                nextBtn.innerHTML = 'Next <span>→</span>';
+            }
+        }
+
+        function selectOption(option) {
+            const q = questions[currentQuestion];
+            
+            if (answers[currentQuestion]) {
+                const prevOption = answers[currentQuestion];
+                const prevTendency = prevOption === 'A' ? q.optionA.tendency : q.optionB.tendency;
+                
+                if ('IE'.includes(q.dimension)) {
+                    if ('E'.includes(prevTendency)) dimensions.IE--;
+                    else dimensions.IE++;
+                } else if ('NS'.includes(q.dimension)) {
+                    if ('N'.includes(prevTendency)) dimensions.NS--;
+                    else dimensions.NS++;
+                } else if ('TF'.includes(q.dimension)) {
+                    if ('T'.includes(prevTendency)) dimensions.TF--;
+                    else dimensions.TF++;
+                } else if ('JP'.includes(q.dimension)) {
+                    if ('J'.includes(prevTendency)) dimensions.JP--;
+                    else dimensions.JP++;
+                }
+            }
+            
+            answers[currentQuestion] = option;
+            document.getElementById('optionA').classList.remove('selected');
+            document.getElementById('optionB').classList.remove('selected');
+            document.getElementById('option' + option).classList.add('selected');
+            
+            const tendency = option === 'A' ? q.optionA.tendency : q.optionB.tendency;
+            
+            if ('IE'.includes(q.dimension)) {
+                if ('E'.includes(tendency)) dimensions.IE++;
+                else dimensions.IE--;
+            } else if ('NS'.includes(q.dimension)) {
+                if ('N'.includes(tendency)) dimensions.NS++;
+                else dimensions.NS--;
+            } else if ('TF'.includes(q.dimension)) {
+                if ('T'.includes(tendency)) dimensions.TF++;
+                else dimensions.TF--;
+            } else if ('JP'.includes(q.dimension)) {
+                if ('J'.includes(tendency)) dimensions.JP++;
+                else dimensions.JP--;
+            }
+
+            document.getElementById('nextBtn').disabled = false;
+            
+            if (currentQuestion === questions.length - 1) {
+                document.getElementById('nextBtn').innerHTML = 'Complete <span>✠</span>';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                calculateResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function calculateResults() {
+            showPhase('loading');
+            
+            setTimeout(() => {
+                let mbtiType = '';
+                mbtiType += dimensions.IE >= 0 ? 'E' : 'I';
+                mbtiType += dimensions.NS >= 0 ? 'N' : 'S';
+                mbtiType += dimensions.TF >= 0 ? 'T' : 'F';
+                mbtiType += dimensions.JP >= 0 ? 'J' : 'P';
+
+                const character = characters[mbtiType];
+                
+                document.getElementById('mbtiType').textContent = mbtiType;
+                document.getElementById('resultIntro').textContent = `Your spirit aligns with ${character.name}`;
+                document.getElementById('characterIcon').textContent = character.icon;
+                document.getElementById('characterTitle').textContent = character.title;
+                document.getElementById('characterName').textContent = character.name;
+                document.getElementById('characterFaction').textContent = character.faction;
+                document.getElementById('characterDescription').textContent = character.description;
+
+                const traitsContainer = document.getElementById('characterTraits');
+                traitsContainer.innerHTML = '';
+                character.traits.forEach(trait => {
+                    const tag = document.createElement('span');
+                    tag.className = 'trait-tag';
+                    tag.textContent = trait;
+                    traitsContainer.appendChild(tag);
+                });
+
+                const dimensionsContainer = document.getElementById('dimensions');
+                dimensionsContainer.innerHTML = '';
+                
+                const type1 = mbtiType[0];
+                const type2 = mbtiType[1];
+                const type3 = mbtiType[2];
+                const type4 = mbtiType[3];
+
+                [
+                    { key: 'IE', value: type1, label: 'Energy' },
+                    { key: 'NS', value: type2, label: 'Perception' },
+                    { key: 'TF', value: type3, label: 'Decision' },
+                    { key: 'JP', value: type4, label: 'Lifestyle' }
+                ].forEach(dim => {
+                    const div = document.createElement('div');
+                    div.className = 'dimension-card';
+                    div.innerHTML = `
+                        <p class="dimension-label">${dim.label}</p>
+                        <p class="dimension-value">${dim.value}</p>
+                    `;
+                    dimensionsContainer.appendChild(div);
+                });
+
+                showPhase('results');
+            }, 3000);
+        }
+
+        function shareResults() {
+            const mbtiType = document.getElementById('mbtiType').textContent;
+            const characterName = document.getElementById('characterName').textContent;
+            
+            const text = `✠ Warhammer 40k Primarch MBTI ✠\n\nMy MBTI Type: ${mbtiType}\nMy Primarch: ${characterName}\n\nDiscover which Primarch your soul resonates with!\n#Warhammer40k #MBTI #Primarch`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Warhammer 40k Primarch MBTI',
+                    text: text
+                });
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Results copied to clipboard');
+                });
+            }
+        }
+
+        function retakeTest() {
+            startTest();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        createStarfield();
+    </script>
+</body>
+</html>
